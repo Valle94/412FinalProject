@@ -31,6 +31,8 @@ public:
 	AFinalProjectCharacter* PlayerCharacter;
 	AFinalProjectCharacter* MyCharacter;
 
+	AActor* PatrolActor;
+
 	void StartBehaviorTree(AFinalProjectCharacter* Player);
 	
 };

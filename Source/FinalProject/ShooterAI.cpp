@@ -38,6 +38,7 @@ void AShooterAI::StartBehaviorTree(AFinalProjectCharacter* Player)
 	if (EnemyAIBehaviorTree)
 	{
 		MyCharacter = Cast<AFinalProjectCharacter>(GetPawn());
+		PatrolActor = MyCharacter->PatrolActor;
 
 		if (Player)
 		{
@@ -50,6 +51,15 @@ void AShooterAI::StartBehaviorTree(AFinalProjectCharacter* Player)
 		if (MyBlackboard && PlayerCharacter && MyCharacter)
 		{
 			MyBlackboard->SetValueAsVector("StartLocation", MyCharacter->GetActorLocation());
+		}
+
+		if (PatrolActor)
+		{
+			MyBlackboard->SetValueAsVector("PatrolLocation", PatrolActor->GetActorLocation());
+		}
+		else
+		{
+			MyBlackboard->SetValueAsVector("PatrolLocation", MyCharacter->GetActorLocation());
 		}
 	}
 }

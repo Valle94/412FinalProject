@@ -111,6 +111,9 @@ public:
 	TSubclassOf<AGun> GunClass;
 
 	UPROPERTY(EditAnywhere)
+	AActor* PatrolActor;
+
+	UPROPERTY(EditAnywhere)
 	float MaxHealth = 100.0f;
 
 	float Health;
