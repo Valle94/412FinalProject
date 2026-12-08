@@ -8,6 +8,8 @@
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraComponent.h"
 
+#include "Projectile.h"
+
 #include "Gun.generated.h"
 
 UCLASS()
@@ -51,6 +53,11 @@ public:
 	int Ammo;
 
 	UPROPERTY(EditAnywhere)
+	int MaxGrenadeAmmo = 3;
+
+	int GrenadeAmmo;
+
+	UPROPERTY(EditAnywhere)
 	USoundBase* ShootSound;
 
 	UPROPERTY(EditAnywhere)
@@ -59,9 +66,16 @@ public:
 	UPROPERTY(EditAnywhere)
 	USoundBase* ReloadSound;
 
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<AProjectile> ProjectileClass;
+
 	AController* OwnerController;
 
+	AProjectile* Grenade;
+
 	void PullTrigger();
+
+	void FireGrenade();
 
 	void ReloadGun();
 };

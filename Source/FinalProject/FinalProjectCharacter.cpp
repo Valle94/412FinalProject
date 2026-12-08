@@ -10,6 +10,7 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
+#include "ShooterAI.h"
 #include "FinalProject.h"
 
 #include "FinalProjectPlayerController.h"
@@ -58,7 +59,6 @@ void AFinalProjectCharacter::BeginPlay()
 
 	OnTakeAnyDamage.AddDynamic(this, &AFinalProjectCharacter::OnDamageTaken);
 	Health = MaxHealth;
-	UpdateHUD();
 
 	GetMesh()->HideBoneByName("weapon_r", EPhysBodyOp::PBO_None);
 
@@ -69,6 +69,7 @@ void AFinalProjectCharacter::BeginPlay()
 		Gun->AttachToComponent(GetMesh(), FAttachmentTransformRules::KeepRelativeTransform, TEXT("WeaponSocket"));
 		Gun->OwnerController = GetController();
 	}
+	UpdateHUD();
 }
 
 void AFinalProjectCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -88,6 +89,7 @@ void AFinalProjectCharacter::SetupPlayerInputComponent(UInputComponent* PlayerIn
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AFinalProjectCharacter::Look);
 
 		EnhancedInputComponent->BindAction(ShootAction, ETriggerEvent::Started, this, &AFinalProjectCharacter::Shoot);
+		EnhancedInputComponent->BindAction(GrenadeAction, ETriggerEvent::Started, this, &AFinalProjectCharacter::Grenade);
 		EnhancedInputComponent->BindAction(ReloadAction, ETriggerEvent::Started, this, &AFinalProjectCharacter::Reload);
 
 	}
@@ -160,13 +162,29 @@ void AFinalProjectCharacter::DoJumpEnd()
 void AFinalProjectCharacter::Shoot()
 {
 	if (Gun)
+	{
 		Gun->PullTrigger();
+		UpdateHUD();
+	}
+		
+}
+
+void AFinalProjectCharacter::Grenade()
+{
+	if (Gun)
+	{
+		Gun->FireGrenade();
+		UpdateHUD();
+	}
 }
 
 void AFinalProjectCharacter::Reload()
 {
 	if (Gun)
+	{
 		Gun->ReloadGun();
+		UpdateHUD();
+	}
 }
 
 void AFinalProjectCharacter::UpdateHUD()
@@ -177,6 +195,11 @@ void AFinalProjectCharacter::UpdateHUD()
 		float NewPercent = Health / MaxHealth;
 		if (NewPercent < 0.0f) NewPercent = 0.0f;
 		PlayerController->HUDWidget->SetHealthBarPercent(NewPercent);
+
+		if (IsValid(Gun))
+		{
+			PlayerController->HUDWidget->SetAmmoText(Gun->Ammo, Gun->MaxAmmo, Gun->GrenadeAmmo, Gun->MaxGrenadeAmmo);
+		}
 	}
 }
 
@@ -194,10 +217,22 @@ void AFinalProjectCharacter::OnDamageTaken(AActor* DamagedActor, float Damage, c
 			IsAlive = false;
 			Health = 0.0f;
 
+			const bool bIsAI = Cast<AShooterAI>(GetController()) != nullptr;
+			AController* CachedController = GetController();
+
+			UE_LOG(LogTemp, Display, TEXT("Character Died: %s (IsAI: %s)"), *GetActorNameOrLabel(), bIsAI ? TEXT("true") : TEXT("false"));
+
 			GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 			DetachFromControllerPendingDestroy();
 
-			UE_LOG(LogTemp, Display, TEXT("Character Died: %s"), *GetActorNameOrLabel());
+			if (bIsAI)
+			{
+				OnEnemyDied.Broadcast(this);
+			}
+			else if (Cast<AFinalProjectPlayerController>(CachedController) != nullptr)
+			{
+				OnPlayerDied.Broadcast();
+			}
 		}
 
 	}

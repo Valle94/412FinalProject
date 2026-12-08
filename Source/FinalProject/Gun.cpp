@@ -28,6 +28,7 @@ void AGun::BeginPlay()
 	
 	MuzzleFlashParticleSystem->Deactivate();
 	Ammo = MaxAmmo;
+	GrenadeAmmo = MaxGrenadeAmmo;
 }
 
 // Called every frame
@@ -76,6 +77,42 @@ void AGun::PullTrigger()
 		Ammo -= 1;
 		UE_LOG(LogTemp, Display, TEXT("Current Ammo: %i"), Ammo);
 	}
+}
+
+void AGun::FireGrenade()
+{
+	if (GrenadeAmmo <= 0) return;
+
+	FVector ViewPointLocation;
+	FRotator ViewPointRotation;
+	OwnerController->GetPlayerViewPoint(ViewPointLocation, ViewPointRotation);
+
+	float Offset = 100.0f;
+	FVector SpawnLocation = ViewPointLocation + (ViewPointRotation.Vector() * Offset);
+
+	FQuat CameraQuat(ViewPointRotation);
+
+	FQuat LocalOffset(FRotator(0.0f, 0.0f, 0.0f));
+
+	FQuat FinalQuat = CameraQuat * LocalOffset;
+	FRotator FinalRotation = FinalQuat.Rotator();
+
+	FActorSpawnParameters SpawnParams;
+	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	SpawnParams.Instigator = OwnerController->GetPawn(); // Prevents self-collision with the player
+
+	Grenade = GetWorld()->SpawnActor<AProjectile>(ProjectileClass, MuzzleFlashParticleSystem->GetComponentLocation(), FinalRotation, SpawnParams);
+	//Grenade = GetWorld()->SpawnActor<AProjectile>(ProjectileClass, SpawnParams);
+
+	if (Grenade)
+	{
+		Grenade->SetOwner(this);
+		Grenade->OwnerController = OwnerController;
+	}
+
+	GrenadeAmmo--;
+
+	UE_LOG(LogTemp, Warning, TEXT("Spawn Location: %s | Spawn Rotation (%f, %f)"), *SpawnLocation.ToString(), ViewPointRotation.Pitch, ViewPointRotation.Yaw);
 }
 
 void AGun::ReloadGun()

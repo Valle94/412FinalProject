@@ -31,7 +31,7 @@ public:
 	void Explode();
 
 	UPROPERTY(EditAnywhere)
-	UNiagaraSystem* ImpactParticleSystem;
+	UNiagaraSystem* ExplosionParticleSystem;
 
 	UPROPERTY(EditAnywhere)
 	USoundBase* ExplodeSound;
@@ -41,5 +41,10 @@ public:
 
 	UPROPERTY(EditAnywhere)
 	float ExplodeDamage = 100.0f;
+
+	UPROPERTY(EditAnywhere)
+	FVector Scale = FVector(2.0f, 2.0f, 2.0f);
+
+	AController* OwnerController;
 
 };

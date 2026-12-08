@@ -17,6 +17,9 @@ struct FInputActionValue;
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnEnemyDiedSignature, AFinalProjectCharacter*, DeadEnemy);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPlayerDiedSignature);
+
 /**
  *  A simple player-controllable third person character
  *  Implements a controllable orbiting camera
@@ -54,6 +57,9 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category = "Input")
 	UInputAction* ShootAction;
+
+	UPROPERTY(EditAnywhere, Category = "Input")
+	UInputAction* GrenadeAction;
 
 	UPROPERTY(EditAnywhere, Category = "Input")
 	UInputAction* ReloadAction;
@@ -105,6 +111,8 @@ public:
 
 	void Shoot();
 
+	void Grenade();
+
 	void Reload();
 
 	UPROPERTY(EditAnywhere)
@@ -128,5 +136,11 @@ public:
 	UFUNCTION()
 	void OnDamageTaken(AActor* DamagedActor, float Damage, const class UDamageType* DamageType, 
 		class AController* InstigatedBy, AActor* DamageCauser);
+
+	UPROPERTY(BlueprintAssignable, Category = "Events")
+	FOnEnemyDiedSignature OnEnemyDied;
+
+	UPROPERTY(BlueprintAssignable, Category = "Events")
+	FOnPlayerDiedSignature OnPlayerDied;
 };
 
